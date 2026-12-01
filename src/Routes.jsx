@@ -29,6 +29,10 @@ const RootLayout = () => {
       const scrollableTarget = e.target.closest ? e.target.closest(".gallery-grid-layout") : null;
       if (scrollableTarget) return;
 
+      // Do not navigate on scroll if hovering a services carousel image (wheel cycles the cards instead)
+      const carouselTarget = e.target.closest ? e.target.closest(".service-card-item") : null;
+      if (carouselTarget) return;
+
       if (isCoolingDown.current) return;
       if (Math.abs(e.deltaY) < 25) return;
 

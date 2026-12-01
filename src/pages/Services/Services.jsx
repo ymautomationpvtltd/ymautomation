@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 
 import SEO from "../../components/common/SEO";
@@ -104,6 +104,40 @@ const Services = () => {
 	const [isStacked, setIsStacked] = useState(true);
 	const [isPaused, setIsPaused] = useState(false);
 	const [resumeKey, setResumeKey] = useState(0);
+
+	const carouselRef = useRef(null);
+	const wheelCoolingDown = useRef(false);
+
+	// Mouse wheel over the carousel scrolls the cards horizontally instead of the page
+	useEffect(() => {
+		const stage = carouselRef.current;
+		if (!stage) return;
+
+		const handleWheel = (e) => {
+			// Only hijack the wheel when the cursor is on an actual card image,
+			// not the empty space around the cards
+			if (!e.target.closest(".service-card-item")) return;
+			e.preventDefault();
+
+			const delta =
+				Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+			if (Math.abs(delta) < 10 || wheelCoolingDown.current) return;
+
+			wheelCoolingDown.current = true;
+			setActiveId((currentId) => {
+				const total = servicesData.length;
+				return delta > 0
+					? (currentId + 1) % total
+					: (currentId - 1 + total) % total;
+			});
+			setTimeout(() => {
+				wheelCoolingDown.current = false;
+			}, 450);
+		};
+
+		stage.addEventListener("wheel", handleWheel, { passive: false });
+		return () => stage.removeEventListener("wheel", handleWheel);
+	}, []);
 
 	const handleMouseEnter = () => setIsPaused(true);
 	const handleMouseLeave = () => {
@@ -215,6 +249,7 @@ const Services = () => {
 
 				{/* 3D 5-Card Carousel */}
 				<motion.div
+					ref={carouselRef}
 					className={`services-carousel-stage ${isStacked ? "initial-stack" : ""}`}
 					initial={{ y: 20, opacity: 0 }}
 					animate={{ y: 0, opacity: 1 }}
